@@ -7,6 +7,7 @@ description = "A lightweight, stealthy anti-afk tool."
 license = "Unlicense"
 
 [dependencies]
+windows = { version = "0.52", features = ["Win32_System_Power", "Win32_System_Threading", "Win32_Foundation", "Win32_Security"] }
 enigo = "0.1.2"
 tray-icon = "0.14"
 tao = "0.25"

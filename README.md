@@ -2,8 +2,12 @@
 
 A lightweight, stealthy, and configurable mouse jiggler written in Rust. Designed to keep your computer awake and prevent "Away" status in typical enterprise chat applications.
 
-![Status](https://img.shields.io/badge/status-active-success.svg)
+![Status](https://img.shields.io/badge/status-completed-blue.svg)
 ![License](https://img.shields.io/badge/license-Unlicense-blue.svg)
+
+> [!IMPORTANT]
+> **Project Status**: This project is considered complete and is no longer under active development. No further features or updates are planned.
+
 
 ## Features
 

@@ -5,7 +5,11 @@ use crate::config::{load_config, save_config, Config};
 use auto_launch::AutoLaunchBuilder;
 use enigo::{Enigo, MouseControllable};
 use rand::Rng;
-use rdev::{listen, EventType, Key};
+use windows::Win32::System::Power::{SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED};
+use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+use windows::Win32::System::Threading::CreateMutexW;
+use windows::core::w;
+use rdev::{listen, EventType};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicI32, Ordering};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -28,8 +32,33 @@ fn current_millis() -> u64 {
 }
 
 fn main() {
+    unsafe {
+        let mutex_name = w!("AntiAFK_Instance_Mutex");
+        // Try to create a named mutex.
+        // If it already exists, CreateMutexW returns a handle but GetLastError will be ERROR_ALREADY_EXISTS.
+        let handle = CreateMutexW(None, true, mutex_name);
+        
+        if let Ok(_) = handle {
+            if let Err(error) = GetLastError() {
+                if error.code() == ERROR_ALREADY_EXISTS.to_hresult() {
+                    eprintln!("AntiAFK is already running!");
+                    return;
+                }
+            }
+        } else {
+             eprintln!("Failed to create single-instance mutex.");
+             return;
+        }
+        // Handle is leaked intentionally to keep the mutex alive until process exit.
+    }
+
     let mut config = load_config();
     setup_auto_launch(&config);
+    
+    unsafe {
+        // This tells Windows: "I am watching a movie/presenting, do not sleep or screensaver."
+        SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
+    }
     
     // Initialize last input
     LAST_INPUT_TIME.store(current_millis(), Ordering::Relaxed);
