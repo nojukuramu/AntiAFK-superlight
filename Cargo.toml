@@ -1,0 +1,16 @@
+[package]
+name = "AntiAFK"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+enigo = "0.1.2"
+tray-icon = "0.14"
+tao = "0.25"
+rand = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+toml = "0.8"
+auto-launch = "0.5"
+rdev = "0.5"
+tokio = { version = "1", features = ["full"] }
+directories = "5.0"
